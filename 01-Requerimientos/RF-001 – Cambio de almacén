@@ -20,11 +20,11 @@ El proceso deberá contemplar dos modalidades:
 | RN-001 | El stock no debe tener asignaciones activas para permitir el cambio de almacén. |
 | RN-002 | Si el stock tiene asignaciones activas, la API debe rechazar la solicitud. |
 | RN-003 | La operación debe identificar correctamente el almacén origen y destino. |
-| RN-004 | El stock debe quedar registrado en el almacén destino luego de una operación exitosa. |
+| RN-004 | Cuando la operación con LPN es exitosa, el stock debe quedar registrado en el almacén destino. En el flujo sin LPN, la API solo genera la tarea de traslado; GDI realiza posteriormente el cambio de almacén. |
 
 ## 4. Precondiciones
 
-- El artículo y lote debe existir en el sistema.
+- El artículo y el lote deben existir en el sistema.
 - El stock debe existir en el almacén origen.
 - El almacén destino debe estar habilitado.
 - La mercadería no debe tener asignaciones activas.
@@ -63,9 +63,9 @@ Si el stock solicitado posee asignaciones activas, la API debe rechazar la solic
 ## 6. Criterios de aceptación
 
 - La API permite realizar cambios de almacén con LPN cuando se cumplen las condiciones.
-- La API debe generar una tarea de traslado de stock sin LPN cuando se cumplan las condiciones de negocio, informando el almacén de origen, el almacén de destino y la cantidad a trasladar. El cambio de almacén será realizado posteriormente por GDI.
+- La API debe generar una tarea de traslado de stock sin LPN cuando se cumplan las condiciones de negocio, informando el almacén de origen, el almacén de destino, la cantidad a trasladar y el número de referencia del cliente. El cambio de almacén será realizado posteriormente por GDI.
 - La API rechaza solicitudes cuando existe stock asignado.
-- El stock queda correctamente registrado en el almacén destino.
+- En las operaciones con LPN completadas correctamente, el stock queda registrado en el almacén destino.
 - La respuesta de la API informa el resultado de la operación.
 
 ## 7. Casos de prueba asociados
@@ -74,7 +74,7 @@ Si el stock solicitado posee asignaciones activas, la API debe rechazar la solic
 |---|---|---|
 | CP-001 | Cambio con LPN sin asignaciones | Operación exitosa |
 | CP-002 | Cambio con LPN con asignaciones | Solicitud rechazada |
-| CP-003 | Cambio sin LPN sin asignaciones | Operación exitosa |
+| CP-003 | Cambio sin LPN sin asignaciones | Tarea de traslado generada con origen, destino, cantidad y referencia; el almacén del stock no cambia en esta etapa |
 | CP-004 | Cambio sin LPN con asignaciones | Solicitud rechazada |
 
 ## 8. Estado del requerimiento
