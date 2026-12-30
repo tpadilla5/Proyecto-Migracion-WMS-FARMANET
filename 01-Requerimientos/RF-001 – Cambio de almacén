@@ -1,0 +1,84 @@
+# RF-001 – Cambio de almacén
+
+## 1. Objetivo
+
+Permitir realizar el cambio de almacén de mercadería mediante una solicitud a la API, contemplando movimientos con LPN y sin LPN.
+
+## 2. Descripción funcional
+
+La funcionalidad permitirá trasladar stock desde un almacén origen hacia un almacén destino, validando previamente las condiciones necesarias para realizar la operación.
+
+El proceso deberá contemplar dos modalidades:
+
+- Cambio de almacén con LPN.
+- Cambio de almacén sin LPN.
+
+## 3. Reglas de negocio
+
+| ID | Regla |
+|---|---|
+| RN-001 | El stock no debe tener asignaciones activas para permitir el cambio de almacén. |
+| RN-002 | Si el stock tiene asignaciones activas, la API debe rechazar la solicitud. |
+| RN-003 | La operación debe identificar correctamente el almacén origen y destino. |
+| RN-004 | El stock debe quedar registrado en el almacén destino luego de una operación exitosa. |
+
+## 4. Precondiciones
+
+- El artículo y lote debe existir en el sistema.
+- El stock debe existir en el almacén origen.
+- El almacén destino debe estar habilitado.
+- La mercadería no debe tener asignaciones activas.
+
+## 5. Escenarios funcionales
+
+### 5.1 Cambio de almacén con LPN
+
+**Camino feliz**
+
+El stock asociado al LPN no tiene asignaciones activas. La API procesa la solicitud y realiza el cambio de almacén.
+
+**Camino infeliz**
+
+El stock asociado al LPN tiene asignaciones activas. La API debe rechazar la solicitud e informar el motivo.
+
+### 5.2 Cambio de almacén sin LPN – Solicitud de traslado
+
+**Camino feliz**
+
+Se solicita el traslado de stock sin informar un LPN. Si el stock no posee asignaciones activas, la API debe generar una tarea de traslado indicando:
+
+- Almacén de origen.
+- Almacén de destino.
+- Cantidad de unidades a trasladar. 
+- Número de referencia del cliente
+
+La generación de esta tarea no implica el cambio de almacén del stock. Se trata de un traslado de ubicación dentro del proceso operativo.
+
+Una vez generado el traslado, GDI debe realizar posteriormente el cambio de almacén correspondiente.
+
+**Camino infeliz**
+
+Si el stock solicitado posee asignaciones activas, la API debe rechazar la solicitud y no generar la tarea de traslado, informando el motivo del rechazo.
+
+## 6. Criterios de aceptación
+
+- La API permite realizar cambios de almacén con LPN cuando se cumplen las condiciones.
+- La API debe generar una tarea de traslado de stock sin LPN cuando se cumplan las condiciones de negocio, informando el almacén de origen, el almacén de destino y la cantidad a trasladar. El cambio de almacén será realizado posteriormente por GDI.
+- La API rechaza solicitudes cuando existe stock asignado.
+- El stock queda correctamente registrado en el almacén destino.
+- La respuesta de la API informa el resultado de la operación.
+
+## 7. Casos de prueba asociados
+
+| ID | Escenario | Resultado esperado |
+|---|---|---|
+| CP-001 | Cambio con LPN sin asignaciones | Operación exitosa |
+| CP-002 | Cambio con LPN con asignaciones | Solicitud rechazada |
+| CP-003 | Cambio sin LPN sin asignaciones | Operación exitosa |
+| CP-004 | Cambio sin LPN con asignaciones | Solicitud rechazada |
+
+## 8. Estado del requerimiento
+
+**Estado:** En desarrollo / Con observaciones.
+
+**Observación:** La funcionalidad se encuentra en etapa de pruebas, pero presenta inconvenientes que impiden validar su correcto funcionamiento. Se requiere realizar los ajustes correspondientes antes de su aprobación funcional.
