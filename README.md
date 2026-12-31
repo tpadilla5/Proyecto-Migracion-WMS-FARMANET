@@ -9,9 +9,9 @@ Este repositorio contiene los recursos, configuraciones y herramientas del proye
 ## Primeros pasos
 
 1. Clona el repositorio:
-   `git clone https://github.com/tpadilla5/Proyecto-Migracion-WMS.git`
+   `git clone https://github.com/tpadilla5/Proyecto-Migracion-WMS-FARMANET.git`
 2. Accede al directorio del proyecto:
-   `cd Proyecto-Migracion-WMS`
+   `cd Proyecto-Migracion-WMS-FARMANET`
 
 ## Estado
 
