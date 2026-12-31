@@ -1,0 +1,99 @@
+# RF-002 – Cambio de propietario
+
+## 1. Objetivo
+
+Permitir realizar el cambio de propietario de la mercadería mediante una API, transfiriendo la titularidad del stock desde un propietario origen hacia un propietario destino.
+
+La funcionalidad contempla movimientos totales y parciales, según los parámetros informados en la solicitud.
+
+## 2. Alcance funcional
+
+La API permite realizar dos modalidades de cambio de propietario:
+
+### 2.1. Cambio total de stock
+
+Se utiliza cuando se requiere transferir la totalidad del stock de un artículo desde un propietario origen hacia un propietario destino.
+
+La operación permite definir dos alcances:
+
+**a. Cambio total de un artículo y un lote específico**
+
+Cuando se informa el campo `loteOrigen`, la API transfiere todo el stock del artículo correspondiente al lote indicado.
+
+**b. Cambio total de un artículo, incluyendo todos sus lotes**
+
+Cuando el campo `loteOrigen` se envía vacío, la API transfiere todo el stock del artículo, contemplando la totalidad de los lotes asociados al propietario origen.
+
+Para ambas situaciones:
+- `movimientoTotalStock`: debe enviarse con valor `1`.
+- `lpnOrigen`: debe enviarse vacío.
+
+**Ejemplos:**
+
+| Parámetro | Artículo completo | Artículo y lote |
+|---|---|---|
+| articuloOrigen | 1130 | 1130 |
+| loteOrigen | Vacío | 968176 |
+| lpnOrigen | Vacío | Vacío |
+| movimientoTotalStock | 1 | 1 |
+
+2.2. Cambio parcial por LPN
+
+Se utiliza cuando se requiere transferir únicamente el stock contenido en un LPN determinado, correspondiente a un artículo y lote específicos.
+
+Para esta modalidad, la solicitud debe cumplir las siguientes condiciones:
+
+movimientoTotalStock: debe enviarse con valor 0.
+
+lpnOrigen: debe informarse con el identificador del LPN que se desea transferir.
+
+El LPN debe contener exclusivamente el artículo y el lote informados en la solicitud.
+
+Validación del contenido del LPN:
+
+Si el LPN contiene exclusivamente el artículo y lote informados, la operación puede continuar, siempre que se cumplan las demás validaciones.
+
+Si el LPN contiene otro artículo o lote, la API debe rechazar la operación.
+
+## 3. Parámetros de la solicitud
+
+| Campo | Descripción |
+|---|---|
+| almacen | Base de datos o almacén de la instancia WMS. |
+| instancia | Instancia donde se ejecuta la operación. |
+| numeroOrdenExterna | Identificador externo de la solicitud. |
+| almacenOrigen | Almacén donde se encuentra el stock. |
+| articuloOrigen | Artículo asociado al propietario origen. |
+| articuloDestino | Artículo que se registrará bajo el propietario destino. |
+| estadoDeLoteOrigen | Estado del lote de origen. |
+| loteOrigen | Lote sobre el cual se realiza el movimiento. Opcional para el cambio total, según el alcance solicitado. |
+| lpnOrigen | Identificador del LPN. Se informa para el cambio parcial. |
+| movimientoTotalStock | Indica la modalidad: `1` = total; `0` = parcial. |
+| propietarioOrigen | Propietario actual del stock. |
+| propietarioDestino | Propietario al que se transfiere el stock. |
+
+4. Reglas de negocio y validaciones
+
+Validar la existencia del propietario origen y del propietario destino.
+
+Validar que el artículo y el stock correspondan al propietario origen.
+
+Para el movimiento total sin lote informado, transferir todo el stock del artículo, contemplando todos sus lotes.
+
+Para el movimiento total con lote informado, transferir todo el stock del artículo correspondiente al lote indicado.
+
+Para el movimiento parcial, transferir únicamente el stock identificado por el LPN informado.
+
+Validar que el LPN contenga exclusivamente el artículo y lote informados en la solicitud.
+
+Rechazar la operación cuando el LPN contenga artículos o lotes diferentes a los informados.
+
+Rechazar la operación cuando el stock tenga asignaciones activas.
+
+Mantener la identificación del artículo, lote, vencimiento y demás atributos del inventario.
+
+Evitar la duplicación de existencias durante el cambio de propietario.
+
+## 5. Resultado esperado
+
+Una vez procesada correctamente la solicitud, el stock involucrado debe quedar registrado bajo el propietario destino y dejar de pertenecer al propietario origen, conservando sus cantidades y atributos de inventario.
